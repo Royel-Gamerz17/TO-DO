@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Beautiful To-Do App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .todo-card {
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      padding: 25px;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .todo-item.completed span {
+      text-decoration: line-through;
+      color: #6c757d;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #f8f9fa;
+    }
+
+    .todo-item:hover {
+      background: #eef1ff;
+    }
+
+    .btn-sm {
+      padding: 3px 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="todo-card">
+    <h3 class="text-center mb-4">📝 To-Do Software</h3>
+
+    <!-- Add Task -->
+    <div class="input-group mb-3">
+      <input type="text" id="taskInput" class="form-control" placeholder="Enter new task">
+      <button class="btn btn-primary" onclick="addTask()">Add</button>
+    </div>
+
+    <!-- Task List -->
+    <ul class="list-unstyled" id="taskList"></ul>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+      const taskList = document.getElementById("taskList");
+      taskList.innerHTML = "";
+
+      tasks.forEach((task, index) => {
+        taskList.innerHTML += `
+          <li class="todo-item ${task.completed ? "completed" : ""}">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" 
+                ${task.completed ? "checked" : ""} 
+                onchange="toggleTask(${index})">
+              <span class="ms-2">${task.text}</span>
+            </div>
+            <div>
+              <button class="btn btn-warning btn-sm me-1" onclick="editTask(${index})">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteTask(${index})">Delete</button>
+            </div>
+          </li>
+        `;
+      });
+    }
+
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      const text = input.value.trim();
+
+      if (text === "") {
+        alert("Please enter a task");
+        return;
+      }
+
+      tasks.push({ text, completed: false });
+      input.value = "";
+      saveTasks();
+      renderTasks();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    }
+
+    function editTask(index) {
+      const newText = prompt("Edit your task", tasks[index].text);
+      if (newText !== null && newText.trim() !== "") {
+        tasks[index].text = newText.trim();
+        saveTasks();
+        renderTasks();
+      }
+    }
+
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      saveTasks();
+      renderTasks();
+    }
+
+    renderTasks();
+  </script>
+
+</body>
+</html>
